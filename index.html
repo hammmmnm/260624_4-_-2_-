@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>합리적 선택의 필요성과 방법</title>
+  <style>
+    @font-face { font-family:'Paperlogy'; src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2') format('woff2'); font-weight:400; font-display:swap; }
+    @font-face { font-family:'Paperlogy'; src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2'); font-weight:600; font-display:swap; }
+    @font-face { font-family:'Paperlogy'; src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2') format('woff2'); font-weight:800; font-display:swap; }
+    @font-face { font-family:'HSHand'; src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2108@1.1/HSGaeulSenggak20.woff') format('woff'); font-weight:normal; font-display:swap; }
+
+    :root {
+      --white:#FFFFFF; --ink:#1A1A1A;
+      --gray1:#4A4A4A; --gray2:#888;
+      --border:#E4E2DE; --panel:#F4F2EE;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html,body{height:100%;}
+    body{font-family:'HSHand','Noto Sans KR',sans-serif;color:var(--ink);}
+
+    /* ══════════════════════
+       대문
+    ══════════════════════ */
+    #cover{
+      position:fixed;inset:0;z-index:200;
+      background:#fff8f5;
+      display:flex;flex-direction:column;
+    }
+    /* 이미지 영역 */
+    .cover-body{
+      flex:1;position:relative;overflow:hidden;
+    }
+    .cover-body img{
+      width:100%;height:100%;
+      object-fit:contain;          /* 원본 PPT 비율 그대로 */
+      object-position:center;
+      display:block;
+      background:#fff8f5;
+    }
+    /* 시작 버튼 — 이미지 위에 절대 배치 */
+    .cover-btn-wrap{
+      position:absolute;
+      bottom:7%;left:7%;
+    }
+    .cover-btn{
+      display:inline-flex;align-items:center;gap:10px;
+      padding:16px 40px;
+      background:var(--ink);color:#fff;
+      font-family:'Paperlogy',sans-serif;font-weight:800;font-size:1.15rem;
+      border:none;cursor:pointer;letter-spacing:-.01em;
+      box-shadow:0 6px 24px rgba(0,0,0,.22);
+      transition:background .15s,transform .12s;
+    }
+    .cover-btn:hover{background:#3A3A3A;transform:translateY(-2px);}
+
+    /* 하단 단계 바 */
+    .cover-bottom{
+      background:#fff;border-top:1px solid var(--border);
+      padding:13px 48px;
+      display:flex;align-items:flex-start;gap:36px;
+    }
+    .cb-group{display:flex;flex-direction:column;gap:5px;}
+    .cb-label{
+      font-family:'Paperlogy',sans-serif;font-size:.6rem;font-weight:700;
+      letter-spacing:.2em;text-transform:uppercase;color:var(--gray2);
+      padding-bottom:3px;border-bottom:1px solid var(--border);
+    }
+    .cb-items{display:flex;gap:7px;flex-wrap:wrap;}
+    .cb-badge{
+      font-family:'HSHand','Noto Sans KR',sans-serif;font-size:.85rem;
+      color:var(--gray1);padding:4px 12px;
+      border:1px solid var(--border);background:var(--panel);
+    }
+
+    /* ══════════════════════
+       앱 셸
+    ══════════════════════ */
+    #app{display:none;height:100vh;overflow:hidden;}
+    #app.on{display:flex;}
+
+    /* ══ 사이드바 ══ */
+    #sidebar{
+      width:228px;min-width:228px;background:#fff;
+      border-right:1px solid var(--border);
+      display:flex;flex-direction:column;overflow-y:auto;
+    }
+    .sb-head{padding:24px 22px 18px;border-bottom:1px solid var(--border);}
+    .sb-back{
+      display:flex;align-items:center;gap:6px;
+      font-family:'HSHand','Noto Sans KR',sans-serif;
+      font-size:.88rem;color:var(--gray2);cursor:pointer;
+      margin-bottom:11px;transition:color .13s;
+    }
+    .sb-back:hover{color:var(--ink);}
+    .sb-title{
+      font-family:'Paperlogy',sans-serif;font-weight:800;
+      font-size:1.05rem;line-height:1.35;
+    }
+    .sb-sub{font-family:'HSHand','Noto Sans KR',sans-serif;font-size:.85rem;color:var(--gray2);margin-top:4px;}
+    .sb-sec{
+      font-family:'Paperlogy',sans-serif;font-weight:700;font-size:.65rem;
+      letter-spacing:.2em;color:var(--gray2);
+      padding:16px 22px 5px;text-transform:uppercase;
+    }
+    .nav{
+      padding:10px 22px;
+      font-family:'HSHand','Noto Sans KR',sans-serif;
+      font-size:1rem;color:var(--gray1);cursor:pointer;
+      border-left:3px solid transparent;transition:all .14s;line-height:1.4;
+    }
+    .nav:hover{color:var(--ink);background:var(--panel);}
+    .nav.on{color:var(--ink);font-weight:700;border-left-color:var(--ink);background:var(--panel);}
+    .nav-sub{padding-left:36px;font-size:.92rem;}
+
+    /* ══ 메인 ══ */
+    #main{flex:1;overflow-y:auto;display:flex;flex-direction:column;}
+    .page{display:none;flex:1;flex-direction:column;min-height:100vh;}
+    .page.on{display:flex;}
+
+    /* ══ 히어로 ══ */
+    .hero{
+      position:relative;flex-shrink:0;
+      height:250px;overflow:hidden;background:#f0f0ee;
+    }
+    .hero img{
+      width:100%;height:100%;
+      object-fit:cover;object-position:right center;
+      display:block;
+    }
+    /* 왼쪽 텍스트 영역만 살짝 어둡게 */
+    .hero-ov{
+      position:absolute;inset:0;
+      background:linear-gradient(to right,rgba(0,0,0,.38) 0%,rgba(0,0,0,.12) 38%,transparent 65%);
+    }
+    .hero-txt{
+      position:absolute;top:50%;left:0;
+      transform:translateY(-50%);
+      padding:0 36px;max-width:52%;color:#fff;
+    }
+    .hero-eye{
+      font-family:'Paperlogy',sans-serif;font-size:.68rem;font-weight:400;
+      letter-spacing:.28em;text-transform:uppercase;opacity:.82;margin-bottom:7px;
+    }
+    .hero-h{
+      font-family:'Paperlogy',sans-serif;font-weight:800;
+      font-size:2.4rem;line-height:1.1;letter-spacing:-.02em;
+    }
+    .hero-s{
+      font-family:'HSHand','Noto Sans KR',sans-serif;
+      font-size:1rem;opacity:.9;margin-top:7px;line-height:1.5;
+    }
+
+    /* ══ 콘텐츠 ══ */
+    .content{
+      flex:1;padding:28px 36px 38px;
+      display:flex;flex-direction:column;gap:18px;
+      background:#fff;
+    }
+    hr{border:none;border-top:1px solid var(--border);}
+
+    /* 영상 */
+    .vid-wrap{
+      width:100%;aspect-ratio:16/9;background:#111;
+      border:1px solid var(--border);overflow:hidden;
+    }
+    .vid-wrap video{width:100%;height:100%;display:block;}
+
+    /* 섹션 제목 */
+    .sh{font-family:'Paperlogy',sans-serif;font-weight:800;font-size:1.1rem;}
+    .ss{font-family:'HSHand','Noto Sans KR',sans-serif;font-size:.9rem;color:var(--gray2);margin-top:2px;line-height:1.5;}
+
+    /* 그리드 */
+    .grid{display:grid;gap:1px;background:var(--border);}
+    .g3{grid-template-columns:repeat(3,1fr);}
+    .g4{grid-template-columns:repeat(4,1fr);}
+    .cell{background:#fff;padding:18px 20px;display:flex;flex-direction:column;gap:4px;}
+    .cl{font-family:'Paperlogy',sans-serif;font-size:.62rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gray2);}
+    .cv{font-family:'Paperlogy',sans-serif;font-weight:800;font-size:1.25rem;color:var(--ink);line-height:1.15;}
+    .ct{font-family:'HSHand','Noto Sans KR',sans-serif;font-size:.93rem;color:var(--gray1);line-height:1.55;}
+
+    /* 큰 박스 */
+    .bbox{border:1px solid var(--border);padding:26px 32px;display:flex;flex-direction:column;gap:9px;min-height:155px;}
+    .bl{font-family:'Paperlogy',sans-serif;font-size:.62rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--gray2);}
+    .bt{font-family:'Paperlogy',sans-serif;font-weight:800;font-size:1.85rem;line-height:1.3;letter-spacing:-.02em;}
+    .bs{font-family:'HSHand','Noto Sans KR',sans-serif;font-size:.96rem;color:var(--gray1);line-height:1.68;}
+
+    /* 초대형 텍스트 박스 */
+    .gtbox{
+      border:1px solid var(--border);padding:30px 36px;
+      display:flex;flex-direction:column;justify-content:center;gap:12px;
+      flex:1;min-height:200px;
+    }
+    .gl{font-family:'Paperlogy',sans-serif;font-size:.62rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--gray2);}
+    .gt{
+      font-family:'Paperlogy',sans-serif;font-weight:800;
+      font-size:clamp(2.1rem,4.2vw,3.6rem);
+      line-height:1.25;letter-spacing:-.02em;
+    }
+    .gsub{font-family:'HSHand','Noto Sans KR',sans-serif;font-size:1rem;color:var(--gray2);line-height:1.6;}
+
+    /* 버튼 */
+    .btn{
+      display:inline-flex;align-items:center;gap:7px;
+      padding:11px 24px;border:1px solid var(--ink);background:transparent;
+      font-family:'HSHand','Noto Sans KR',sans-serif;font-size:.97rem;font-weight:700;
+      color:var(--ink);cursor:pointer;text-decoration:none;
+      transition:background .13s,color .13s;margin-top:3px;
+    }
+    .btn:hover{background:var(--ink);color:#fff;}
+    .btn.f{background:var(--ink);color:#fff;}
+    .btn.f:hover{background:var(--gray1);}
+
+    /* 플레이스홀더 */
+    .ph{
+      border:1px dashed var(--border);
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      gap:9px;text-align:center;padding:42px 20px;flex:1;min-height:195px;
+    }
+    .pi{font-size:2.3rem;opacity:.25;}
+    .pt{font-family:'Paperlogy',sans-serif;font-size:.97rem;font-weight:700;color:var(--gray1);}
+    .ps{font-family:'HSHand','Noto Sans KR',sans-serif;font-size:.85rem;color:var(--gray2);}
+
+    /* 서브탭 */
+    .stabs{display:flex;border-bottom:1px solid var(--border);}
+    .stab{
+      padding:10px 18px;
+      font-family:'Paperlogy',sans-serif;font-size:.9rem;font-weight:700;
+      color:var(--gray2);cursor:pointer;
+      border-bottom:2.5px solid transparent;margin-bottom:-1px;transition:all .13s;
+    }
+    .stab:hover{color:var(--ink);}
+    .stab.on{color:var(--ink);border-bottom-color:var(--ink);}
+    .spage{display:none;flex:1;flex-direction:column;gap:18px;}
+    .spage.on{display:flex;}
+
+    /* 발표 양식 */
+    .speech{
+      border:1px solid var(--border);background:var(--panel);
+      padding:22px 26px;
+      font-family:'HSHand','Noto Sans KR',sans-serif;font-size:1.18rem;line-height:2.1;
+    }
+    /* 안내 */
+    .strip{background:var(--panel);border:1px solid var(--border);padding:13px 18px;font-family:'HSHand','Noto Sans KR',sans-serif;font-size:.95rem;color:var(--gray1);line-height:1.65;}
+    .tip{background:var(--panel);border:1px solid var(--border);padding:18px 22px;font-family:'HSHand','Noto Sans KR',sans-serif;font-size:.95rem;color:var(--gray1);line-height:1.85;flex:1;}
+    .tip strong{font-family:'Paperlogy',sans-serif;font-weight:800;color:var(--ink);display:block;margin-bottom:6px;font-size:1.02rem;}
+
+    /* 별점 */
+    .stars{display:flex;border:1px solid var(--border);}
+    .sc{flex:1;padding:13px 9px;text-align:center;border-right:1px solid var(--border);font-family:'HSHand','Noto Sans KR',sans-serif;font-size:.9rem;color:var(--gray1);line-height:1.5;}
+    .sc:last-child{border-right:none;}
+    .sc .ss2{display:block;font-size:.95rem;margin-bottom:3px;}
+
+    /* 스텝 */
+    .steps{display:flex;border:1px solid var(--border);}
+    .si{flex:1;padding:16px 12px;text-align:center;border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;gap:6px;}
+    .si:last-child{border-right:none;}
+    .sn{font-family:'Paperlogy',sans-serif;font-weight:800;font-size:1.35rem;}
+    .st{font-family:'HSHand','Noto Sans KR',sans-serif;font-size:.9rem;color:var(--gray1);line-height:1.4;}
+
+    /* 체크리스트 */
+    .ck{border:1px solid var(--border);}
+    .ci{display:flex;align-items:center;gap:13px;padding:12px 16px;border-bottom:1px solid var(--border);font-family:'HSHand','Noto Sans KR',sans-serif;font-size:.95rem;color:var(--gray1);}
+    .ci:last-child{border-bottom:none;}
+    .cn{font-family:'Paperlogy',sans-serif;font-weight:800;font-size:.78rem;color:var(--gray2);min-width:20px;}
+
+    /* 태그 */
+    .tags{display:flex;gap:7px;flex-wrap:wrap;}
+    .tag{border:1px solid var(--border);padding:7px 14px;font-family:'HSHand','Noto Sans KR',sans-serif;font-size:.93rem;color:var(--gray1);}
+
+    /* 게임 박스 */
+    .game-box {
+      border:1px solid var(--border);
+      display:grid; grid-template-columns:1fr 1fr; gap:0;
+    }
+    .game-box-left {
+      padding:28px 30px;
+      border-right:1px solid var(--border);
+      display:flex; flex-direction:column; gap:12px;
+    }
+    .game-box-right {
+      padding:28px 30px;
+      background:var(--panel);
+      display:flex; flex-direction:column; gap:0;
+    }
+    .gb-icon { font-size:2.4rem; line-height:1; }
+    .gb-title {
+      font-family:'Paperlogy',sans-serif; font-weight:800;
+      font-size:1.35rem; color:var(--ink); line-height:1.2;
+    }
+    .gb-desc {
+      font-family:'HSHand','Noto Sans KR',sans-serif;
+      font-size:.93rem; color:var(--gray1); line-height:1.7;
+    }
+    .gb-btn { align-self:flex-start; margin-top:6px; }
+    .gb-rule-title {
+      font-family:'Paperlogy',sans-serif; font-weight:700;
+      font-size:.88rem; color:var(--gray2);
+      letter-spacing:.05em; margin-bottom:14px;
+    }
+    .gb-rule {
+      display:flex; align-items:center; gap:12px;
+      padding:10px 0; border-bottom:1px solid var(--border);
+      font-family:'HSHand','Noto Sans KR',sans-serif;
+      font-size:.93rem; color:var(--gray1);
+    }
+    .gb-rule:last-child { border-bottom:none; }
+    .gb-num {
+      font-family:'Paperlogy',sans-serif; font-weight:800;
+      font-size:.8rem; color:var(--gray2); min-width:22px;
+    }
+  
+    /* 자기 평가 */
+    .self-eval {
+      border:1px solid var(--border); background:var(--panel);
+      padding:22px 26px; display:flex; flex-direction:column; gap:16px;
+    }
+    .se-title {
+      font-family:'Paperlogy',sans-serif; font-weight:800;
+      font-size:1.05rem; color:var(--ink);
+    }
+    .se-row {
+      display:grid; grid-template-columns:repeat(3,1fr); gap:1px;
+      background:var(--border);
+    }
+    .se-item {
+      background:var(--white); padding:16px 18px;
+      display:flex; flex-direction:column; gap:10px;
+    }
+    .se-q {
+      font-family:'HSHand','Noto Sans KR',sans-serif;
+      font-size:.93rem; color:var(--gray1); line-height:1.5;
+    }
+    .se-stars {
+      font-size:1.1rem; letter-spacing:.1em; color:#F4B942;
+    }
+    </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════
+     대 문
+══════════════════════════════ -->
+<div id="cover">
+  <div class="cover-body">
+    <img src="cover.png" alt="합리적 선택의 필요성과 방법"/>
+    <div class="cover-btn-wrap">
+      <button class="cover-btn" onclick="startLesson()">수업을 시작해 볼까요? →</button>
+    </div>
+  </div>
+  <div class="cover-bottom">
+    <div class="cb-group">
+      <div class="cb-label">도입</div>
+      <div class="cb-items">
+        <span class="cb-badge">동기 유발</span>
+        <span class="cb-badge">학습 진단</span>
+        <span class="cb-badge">학습 목표</span>
+      </div>
+    </div>
+    <div class="cb-group">
+      <div class="cb-label">전개</div>
+      <div class="cb-items">
+        <span class="cb-badge">활동 1</span>
+        <span class="cb-badge">활동 2</span>
+        <span class="cb-badge">활동 3</span>
+      </div>
+    </div>
+    <div class="cb-group">
+      <div class="cb-label">정리</div>
+      <div class="cb-items">
+        <span class="cb-badge">형성 평가</span>
+        <span class="cb-badge">마무리</span>
+        <span class="cb-badge">차시 예고</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     앱 셸
+══════════════════════════════ -->
+<div id="app">
+
+  <!-- 사이드바 -->
+  <nav id="sidebar">
+    <div class="sb-head">
+      <div class="sb-back" onclick="goHome()">← 대문으로</div>
+      <div class="sb-title">합리적 선택의<br>필요성과 방법</div>
+      <div class="sb-sub">4학년 사회 수업</div>
+    </div>
+    <div class="sb-sec">도입</div>
+    <div class="nav on"  data-p="pg-mot">동기 유발</div>
+    <div class="nav"     data-p="pg-dia">학습 진단</div>
+    <div class="nav"     data-p="pg-gol">학습 목표 안내</div>
+    <div class="sb-sec">전개</div>
+    <div class="nav"     data-p="pg-a1">활동 1</div>
+    <div class="nav"     data-p="pg-a2">활동 2</div>
+    <div class="nav nav-sub" data-p="pg-a2" data-sub="island">— 무인도 캠핑 용품</div>
+    <div class="nav nav-sub" data-p="pg-a2" data-sub="swim">— 생존 수영</div>
+    <div class="nav nav-sub" data-p="pg-a2" data-sub="picnic">— 소풍 도시락</div>
+    <div class="nav"     data-p="pg-a3">활동 3</div>
+    <div class="sb-sec">정리</div>
+    <div class="nav"     data-p="pg-ev">형성 평가</div>
+    <div class="nav"     data-p="pg-wr">마무리</div>
+    <div class="nav"     data-p="pg-nx">차시 예고</div>
+  </nav>
+
+  <main id="main">
+
+    <!-- ① 동기 유발 — h1.png -->
+    <div class="page on" id="pg-mot">
+      <div class="hero">
+        <img src="h1.png" alt="동기 유발"/>
+        <div class="hero-ov"></div>
+        <div class="hero-txt">
+          <div class="hero-eye">도입 · Motivation</div>
+          <div class="hero-h">동기 유발</div>
+          <div class="hero-s">오늘 수업을 시작하기 전,<br>생각의 문을 열어봐요</div>
+        </div>
+      </div>
+      <div class="content">
+        <div class="vid-wrap">
+          <video controls preload="metadata">
+            <source src="video.mp4" type="video/mp4"/>
+            영상을 재생할 수 없습니다.
+          </video>
+        </div>
+        <hr/>
+        <div class="grid g3">
+          <div class="cell"><div class="cl">생각해봐요</div><div class="cv">매일 선택</div><div class="ct">아침에 무엇을 먹을지, 무엇을 살지 매일 선택해요</div></div>
+          <div class="cell"><div class="cl">오늘의 질문</div><div class="cv">어떤 기준?</div><div class="ct">가격? 품질? 필요성? 선택의 기준은 다양해요</div></div>
+          <div class="cell"><div class="cl">수업 핵심</div><div class="cv">현명한 선택</div><div class="ct">합리적 선택이 더 나은 일상을 만들어요</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ② 학습 진단 — h2.png -->
+    <div class="page" id="pg-dia">
+      <div class="hero">
+        <img src="h2.png" alt="학습 진단"/>
+        <div class="hero-ov"></div>
+        <div class="hero-txt">
+          <div class="hero-eye">도입 · Diagnosis</div>
+          <div class="hero-h">학습 진단</div>
+          <div class="hero-s">오늘 배울 내용을 미리 확인해 봐요</div>
+        </div>
+      </div>
+      <div class="content">
+        <div class="bbox">
+          <div class="bl">Classting · 클래스팅</div>
+          <div class="bt">오늘 수업 전,<br>내 지식을 확인해 봐요!</div>
+          <div class="bs">틀려도 괜찮아요 — 오늘 배우면 되니까요 😊<br>클래스팅에 접속해서 학습 진단 문제를 풀어보세요.</div>
+          <a class="btn f" href="https://play.google.com/store/apps/details?id=com.Classting" target="_blank" rel="noopener">학습 진단 시작 →</a>
+        </div>
+        <div class="steps">
+          <div class="si"><div class="sn">01</div><div class="st">클래스팅에<br>로그인하기</div></div>
+          <div class="si"><div class="sn">02</div><div class="st">선생님이 올린<br>진단 문제 풀기</div></div>
+          <div class="si"><div class="sn">03</div><div class="st">결과 확인 후<br>수업 준비 완료!</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ③ 학습 목표 — h3.png -->
+    <div class="page" id="pg-gol">
+      <div class="hero">
+        <img src="h3.png" alt="학습 목표"/>
+        <div class="hero-ov"></div>
+        <div class="hero-txt">
+          <div class="hero-eye">도입 · Learning Goal</div>
+          <div class="hero-h">학습 목표 안내</div>
+          <div class="hero-s">오늘 수업이 끝나면 이것을 할 수 있어요!</div>
+        </div>
+      </div>
+      <div class="content">
+        <div class="gtbox">
+          <div class="gl">오늘의 학습 목표</div>
+          <div class="gt">일상 생활에서<br>합리적 선택을<br>실천해 볼까요?</div>
+          <div class="gsub">⭐ ⭐ ⭐</div>
+        </div>
+        <div class="tags">
+          <div class="tag">💡 합리적 선택이란?</div>
+          <div class="tag">📊 선택의 기준 알기</div>
+          <div class="tag">🛒 일상에서 실천하기</div>
+          <div class="tag">🤝 친구와 비교하기</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ④ 활동 1 — h4.png -->
+    <div class="page" id="pg-a1">
+      <div class="hero">
+        <img src="h4.png" alt="활동 1"/>
+        <div class="hero-ov"></div>
+        <div class="hero-txt">
+          <div class="hero-eye">전개 · Activity 1</div>
+          <div class="hero-h">활동 1 — 퀴즈</div>
+          <div class="hero-s">퀴즈로 오늘 쓸 돈을 벌어봐요!</div>
+        </div>
+      </div>
+      <div class="content">
+        <div class="bbox">
+          <div class="bl">띵커벨 퀴즈</div>
+          <div class="bt">먼저 퀴즈로<br>오늘 쓸 돈을 벌어봅시다!</div>
+          <div class="bs">퀴즈를 잘 풀수록 더 많은 돈을 얻을 수 있어요.<br>번 돈으로 활동 2에서 물건을 구매해 보세요!</div>
+          <a class="btn f" href="https://www.tkbell.co.kr/user/main.do?oauth2=ok&localeLanguage=ko&currentURL=%2Fuser%2Foauth2%2Foauth2LoginCheckCallback.do" target="_blank" rel="noopener">퀴즈로 이동! →</a>
+        </div>
+        <div class="grid g3">
+          <div class="cell" style="align-items:center;text-align:center;"><div class="cl">1위 ~ 8위</div><div class="cv">28,000원</div><div class="ct">🥇 최고예요!</div></div>
+          <div class="cell" style="align-items:center;text-align:center;"><div class="cl">9위 ~ 16위</div><div class="cv">25,000원</div><div class="ct">🥈 잘했어요!</div></div>
+          <div class="cell" style="align-items:center;text-align:center;"><div class="cl">17위 ~ 25위</div><div class="cv">22,000원</div><div class="ct">🥉 수고했어요!</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ⑤ 활동 2 — h5.png -->
+    <div class="page" id="pg-a2">
+      <div class="hero">
+        <img src="h5.png" alt="활동 2"/>
+        <div class="hero-ov"></div>
+        <div class="hero-txt">
+          <div class="hero-eye">전개 · Activity 2</div>
+          <div class="hero-h">활동 2 — 시나리오</div>
+          <div class="hero-s">시나리오를 선택하고 게임을 시작해 보세요!</div>
+        </div>
+      </div>
+      <div class="content">
+        <div class="stabs">
+          <div class="stab on" data-sub="island">🏕 무인도 캠핑 용품</div>
+          <div class="stab" data-sub="swim">🏊 생존 수영</div>
+          <div class="stab" data-sub="picnic">🧺 소풍 도시락</div>
+        </div>
+
+        <!-- 캠핑 용품 -->
+        <div class="spage on" id="sub-island">
+          <div class="game-box">
+            <div class="game-box-left">
+              <div class="gb-icon">🏕</div>
+              <div class="gb-title">캠핑 용품 시나리오</div>
+              <div class="gb-desc">한정된 예산으로 캠핑에 꼭 필요한 용품을 골라봐요.<br>무엇을 사야 가장 합리적인 선택일까요?</div>
+              <a class="btn f gb-btn" href="무인도캠핑용품선택.html" target="_blank" rel="noopener">🎮 게임 시작하기 →</a>
+            </div>
+            <div class="game-box-right">
+              <div class="gb-rule-title">📋 게임 규칙</div>
+              <div class="gb-rule"><span class="gb-num">01</span>주어진 예산을 확인해요</div>
+              <div class="gb-rule"><span class="gb-num">02</span>용품 목록에서 필요한 것을 골라요</div>
+              <div class="gb-rule"><span class="gb-num">03</span>예산을 넘지 않게 합리적으로 선택해요</div>
+              <div class="gb-rule"><span class="gb-num">04</span>선택 이유를 정리해 발표해요</div>
+            </div>
+          </div>
+          <div class="grid g3">
+            <div class="cell"><div class="cl">미션</div><div class="cv">한정 예산</div><div class="ct">예산 내에서 캠핑 용품을 합리적으로 골라봐요</div></div>
+            <div class="cell"><div class="cl">핵심 개념</div><div class="cv">필요 vs 욕구</div><div class="ct">꼭 필요한 것과 갖고 싶은 것을 구별해요</div></div>
+            <div class="cell"><div class="cl">목표</div><div class="cv">최선의 선택</div><div class="ct">가장 현명한 선택의 기준을 찾아봐요</div></div>
+          </div>
+        </div>
+
+        <!-- 생존 수영 -->
+        <div class="spage" id="sub-swim">
+          <div class="game-box">
+            <div class="game-box-left">
+              <div class="gb-icon">🏊</div>
+              <div class="gb-title">생존 수영 시나리오</div>
+              <div class="gb-desc">안전하게 물놀이를 즐기려면 어떤 장비가 필요할까요?<br>예산 안에서 안전 장비를 합리적으로 선택해봐요.</div>
+              <a class="btn f gb-btn" href="생존수영쇼핑몰.html" target="_blank" rel="noopener">🎮 게임 시작하기 →</a>
+            </div>
+            <div class="game-box-right">
+              <div class="gb-rule-title">📋 게임 규칙</div>
+              <div class="gb-rule"><span class="gb-num">01</span>주어진 예산을 확인해요</div>
+              <div class="gb-rule"><span class="gb-num">02</span>안전 장비 목록에서 필요한 것을 골라요</div>
+              <div class="gb-rule"><span class="gb-num">03</span>안전과 비용을 함께 고려해요</div>
+              <div class="gb-rule"><span class="gb-num">04</span>선택 이유를 정리해 발표해요</div>
+            </div>
+          </div>
+          <div class="grid g3">
+            <div class="cell"><div class="cl">미션</div><div class="cv">안전 장비</div><div class="ct">합리적으로 안전 장비를 골라요</div></div>
+            <div class="cell"><div class="cl">핵심 개념</div><div class="cv">안전 + 비용</div><div class="ct">두 가지를 함께 고려해요</div></div>
+            <div class="cell"><div class="cl">목표</div><div class="cv">나의 기준</div><div class="ct">나만의 선택 기준을 세워봐요</div></div>
+          </div>
+        </div>
+
+        <!-- 소풍 도시락 -->
+        <div class="spage" id="sub-picnic">
+          <div class="game-box">
+            <div class="game-box-left">
+              <div class="gb-icon">🧺</div>
+              <div class="gb-title">소풍 도시락 시나리오</div>
+              <div class="gb-desc">소풍 가는 날, 예산 안에서 맛있고 영양 있는 도시락을 꾸려봐요.<br>어떤 재료를 고르는 게 가장 합리적일까요?</div>
+              <a class="btn f gb-btn" href="소풍도시락용품.html" target="_blank" rel="noopener">🎮 게임 시작하기 →</a>
+            </div>
+            <div class="game-box-right">
+              <div class="gb-rule-title">📋 게임 규칙</div>
+              <div class="gb-rule"><span class="gb-num">01</span>주어진 예산을 확인해요</div>
+              <div class="gb-rule"><span class="gb-num">02</span>식재료 목록에서 필요한 것을 골라요</div>
+              <div class="gb-rule"><span class="gb-num">03</span>영양과 맛, 가격을 함께 고려해요</div>
+              <div class="gb-rule"><span class="gb-num">04</span>선택 이유를 정리해 발표해요</div>
+            </div>
+          </div>
+          <div class="grid g3">
+            <div class="cell"><div class="cl">미션</div><div class="cv">예산 도시락</div><div class="ct">예산 내에서 도시락을 꾸며요</div></div>
+            <div class="cell"><div class="cl">핵심 개념</div><div class="cv">영양 + 맛</div><div class="ct">두 가지 모두 고려해요</div></div>
+            <div class="cell"><div class="cl">목표</div><div class="cv">만족도 UP</div><div class="ct">만족도 높은 선택을 찾아요</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ⑥ 활동 3 — h6.png -->
+    <div class="page" id="pg-a3">
+      <div class="hero">
+        <img src="h6.png" alt="활동 3"/>
+        <div class="hero-ov"></div>
+        <div class="hero-txt">
+          <div class="hero-eye">전개 · Activity 3</div>
+          <div class="hero-h">활동 3 — 발표</div>
+          <div class="hero-s">선택의 기준과 이유를 발표하고 상호 평가해 봅시다</div>
+        </div>
+      </div>
+      <div class="content">
+        <div><div class="sh">발표 양식</div><div class="ss">아래 양식에 맞게 발표해 봐요</div></div>
+        <div class="speech">
+          🛒 저는 <u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>를 샀습니다.<br>
+          💬 왜냐하면 <u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>기 때문입니다.
+        </div>
+        <div class="self-eval">
+          <div class="se-title">🪞 나의 결정을 스스로 평가해보기</div>
+          <div class="se-row">
+            <div class="se-item">
+              <div class="se-q">나는 합리적인 선택을 했나요?</div>
+              <div class="se-stars">⭐ ⭐ ⭐ ⭐ ⭐</div>
+            </div>
+            <div class="se-item">
+              <div class="se-q">선택의 이유가 충분했나요?</div>
+              <div class="se-stars">⭐ ⭐ ⭐ ⭐ ⭐</div>
+            </div>
+            <div class="se-item">
+              <div class="se-q">다시 선택한다면 바꾸고 싶은 게 있나요?</div>
+              <div class="se-stars">⭐ ⭐ ⭐ ⭐ ⭐</div>
+            </div>
+          </div>
+        </div>
+        <div class="tip">
+          <strong>발표 꿀팁!</strong>
+          · 선택한 물건의 이름을 정확히 말해요<br>
+          · 선택 기준(가격, 필요성, 품질 등)을 근거로 들어요<br>
+          · 자신감 있는 목소리로 발표해요 💪
+        </div>
+      </div>
+    </div>
+
+    <!-- ⑦ 형성 평가 — h7.png -->
+    <div class="page" id="pg-ev">
+      <div class="hero">
+        <img src="h7.png" alt="형성 평가"/>
+        <div class="hero-ov"></div>
+        <div class="hero-txt">
+          <div class="hero-eye">정리 · Assessment</div>
+          <div class="hero-h">형성 평가</div>
+          <div class="hero-s">오늘 배운 내용을 확인해 봅시다!</div>
+        </div>
+      </div>
+      <div class="content">
+        <div class="bbox">
+          <div class="bl">Classting · 클래스팅</div>
+          <div class="bt">오늘 수업, 얼마나<br>잘 이해했나요?</div>
+          <div class="bs">클래스팅에서 형성 평가를 시작하세요. ✏️<br>오늘 배운 합리적 선택에 대해 잘 기억하고 있나요?</div>
+          <a class="btn f" href="https://play.google.com/store/apps/details?id=com.Classting" target="_blank" rel="noopener">형성 평가 시작 →</a>
+        </div>
+        <div>
+          <div class="sh" style="margin-bottom:11px;">오늘 수업 자기 점검</div>
+          <div class="ck">
+            <div class="ci"><div class="cn">01</div>합리적 선택의 의미를 설명할 수 있어요</div>
+            <div class="ci"><div class="cn">02</div>선택의 기준을 3가지 이상 말할 수 있어요</div>
+            <div class="ci"><div class="cn">03</div>필요와 욕구의 차이를 구별할 수 있어요</div>
+            <div class="ci"><div class="cn">04</div>일상에서 합리적 선택을 실천할 수 있어요</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ⑧ 마무리 — h8.png -->
+    <div class="page" id="pg-wr">
+      <div class="hero">
+        <img src="h8.png" alt="마무리"/>
+        <div class="hero-ov"></div>
+        <div class="hero-txt">
+          <div class="hero-eye">정리 · Wrap-up</div>
+          <div class="hero-h">마무리</div>
+          <div class="hero-s">오늘 수업을 돌아봐요</div>
+        </div>
+      </div>
+      <div class="content">
+        <div class="gtbox" style="flex:1;">
+          <div class="gl">오늘의 핵심 질문</div>
+          <div class="gt">오늘 우리가 찾은<br>현명한 선택의<br>기준은?</div>
+        </div>
+        <div class="tags">
+          <div class="tag">💰 가격</div>
+          <div class="tag">⭐ 품질</div>
+          <div class="tag">🛡 필요성</div>
+          <div class="tag">😊 만족도</div>
+          <div class="tag">🌱 지속가능성</div>
+          <div class="tag">🤝 다른 사람 생각</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ⑨ 차시 예고 — h9.png -->
+    <div class="page" id="pg-nx">
+      <div class="hero">
+        <img src="h9.png" alt="차시 예고"/>
+        <div class="hero-ov"></div>
+        <div class="hero-txt">
+          <div class="hero-eye">정리 · Next Lesson</div>
+          <div class="hero-h">차시 예고</div>
+          <div class="hero-s">다음 수업을 기대해요!</div>
+        </div>
+      </div>
+      <div class="content">
+        <div class="gtbox" style="flex:1;">
+          <div class="gl">다음 시간 예고</div>
+          <div class="gt">다음 시간에는<br>착한 소비에 대해<br>배워봐요!</div>
+        </div>
+        <div class="grid g3">
+          <div class="cell"><div class="cl">주제 1</div><div class="cv">♻️ 환경 소비</div><div class="ct">환경을 생각하는 소비란 무엇일까요?</div></div>
+          <div class="cell"><div class="cl">주제 2</div><div class="cv">🤝 공정 무역</div><div class="ct">사람을 위한 윤리적 소비를 알아봐요</div></div>
+          <div class="cell"><div class="cl">주제 3</div><div class="cv">🌍 작은 실천</div><div class="ct">나의 소비가 세상을 바꿀 수 있어요</div></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div><!-- /#app -->
+
+<script>
+  /* ── 대문 ↔ 수업 전환 ── */
+  function startLesson() {
+    document.getElementById('cover').style.display = 'none';
+    document.getElementById('app').classList.add('on');
+  }
+  function goHome() {
+    document.getElementById('app').classList.remove('on');
+    document.getElementById('cover').style.display = 'flex';
+  }
+
+  /* ── 사이드바 네비게이션 ── */
+  const navs  = document.querySelectorAll('.nav');
+  const pages = document.querySelectorAll('.page');
+  navs.forEach(n => {
+    n.addEventListener('click', () => {
+      const pid = n.dataset.p, sub = n.dataset.sub;
+      navs.forEach(x => x.classList.remove('on'));
+      n.classList.add('on');
+      pages.forEach(p => p.classList.remove('on'));
+      const tp = document.getElementById(pid);
+      if (tp) tp.classList.add('on');
+      if (pid === 'pg-a2' && sub) switchSub(sub);
+    });
+  });
+
+  /* ── 활동 2 서브탭 ── */
+  const stabs  = document.querySelectorAll('.stab');
+  const spages = document.querySelectorAll('.spage');
+  function switchSub(k) {
+    stabs.forEach(t  => t.classList.toggle('on', t.dataset.sub === k));
+    spages.forEach(p => p.classList.toggle('on', p.id === 'sub-' + k));
+  }
+  stabs.forEach(t => t.addEventListener('click', () => switchSub(t.dataset.sub)));
+</script>
+</body>
+</html>
